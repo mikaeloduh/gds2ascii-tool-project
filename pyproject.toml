@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gds2ascii"
+version = "0.1.0"
+description = "A tool to convert GDSII file to ASCII format"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+    { name = "Michael Duh", email = "mikaeloduh@gmail.com" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/mikaeloduh/gds2ascii"
+
+[project.scripts]
+gds2ascii = "gds2ascii.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["gds2ascii*"]

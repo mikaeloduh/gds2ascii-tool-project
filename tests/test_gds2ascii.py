@@ -1,11 +1,18 @@
 import unittest
 import struct
 import io
-import sys
+import json
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import tempfile
 
-from gds2ascii import readStream, appendName, extractData, unpack_4byte_real, unpack_8byte_real
+from gds2ascii import (
+    appendName,
+    convert,
+    extractData,
+    readStream,
+    unpack_4byte_real,
+    unpack_8byte_real,
+)
 
 
 class TestGds2Ascii(unittest.TestCase):
@@ -190,6 +197,25 @@ class TestGds2Ascii(unittest.TestCase):
         record = [9, [0x19, 0x06], data]
         result = extractData(record)
         self.assertEqual(result, ['H', 'e', 'l', 'l', 'o'])  # Should extract each character
+
+    def test_convert_returns_data_and_writes_json(self):
+        input_data = (
+            struct.pack('>hbb', 6, 0x00, 0x02) + b'\x00\x07' +
+            struct.pack('>hbb', 4, 0x04, 0x00)
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            input_path = os.path.join(tmpdir, 'input.gds')
+            output_path = os.path.join(tmpdir, 'output.json')
+
+            with open(input_path, 'wb') as ifile:
+                ifile.write(input_data)
+
+            result = convert(input_path, output_path)
+
+            self.assertEqual(result, [['HEADER', [7]], ['ENDLIB', []]])
+            with open(output_path) as ofile:
+                self.assertEqual(json.load(ofile), result)
 
 
 if __name__ == '__main__':

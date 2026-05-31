@@ -9,7 +9,6 @@
 #                                                                    #
 ######################################################################
 
-import sys
 import struct
 import json
 
@@ -156,27 +155,25 @@ def extractData(record):
             data.append( struct.unpack('>c', record[2][i])[0].decode("utf-8") )
         return data
 
-# Main
-# Command argument 1 : input .gds file path
-# Command argument 2 : output file path
-def main():
-    inputFile = sys.argv[1]
-    outputFile = sys.argv[2]
+
+def convert(input_file, output_file=None, print_records=False):
     asciiOut = []
 
-    with open(inputFile, mode='rb') as ifile:
+    with open(input_file, mode='rb') as ifile:
         while True:
             record = readStream(ifile)
+            if record == -1:
+                break
             data = extractData(record)
             name = appendName(record)
             asciiOut.append([name, data])
-            print([name, data])
+            if print_records:
+                print([name, data])
             if record[1][0] == 0x04:
                 break
 
-        with open(outputFile, 'w') as ofile:
+    if output_file is not None:
+        with open(output_file, 'w') as ofile:
             json.dump(asciiOut, ofile, indent=4)
 
-
-if __name__ == '__main__':
-    main()
+    return asciiOut
