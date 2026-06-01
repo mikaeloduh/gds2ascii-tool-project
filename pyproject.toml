@@ -9,7 +9,7 @@ description = "A tool to convert GDSII file to ASCII format"
 readme = "README.md"
 requires-python = ">=3.8"
 authors = [
-    { name = "Michael Duh", email = "mikaeloduh@gmail.com" },
+    { name = "Michael Duh" },
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
