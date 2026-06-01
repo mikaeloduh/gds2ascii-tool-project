@@ -4,16 +4,18 @@ This is an utility for convert GDSII HEX stream data to readable ASCII format. G
 
 ### Installation
 
-You can install this tool from PyPI:
+Install the command from GitHub with pipx:
 
 ```bash
-pip install gds2ascii
+pipx install git+https://github.com/mikaeloduh/gds2ascii.git
 ```
 
 Or, install it from the source:
 
 ```bash
-pip install .
+git clone https://github.com/mikaeloduh/gds2ascii.git
+cd gds2ascii
+pipx install .
 ```
 
 ### Usage
@@ -37,7 +39,7 @@ records = gds2ascii.convert("input.gds", "output.json")
 To run the tests, first install the development dependencies:
 
 ```bash
-pip install -e .
+python3 -m pip install -e .
 ```
 
 Then run the tests:
