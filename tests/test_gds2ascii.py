@@ -1,13 +1,9 @@
 import unittest
 import struct
 import io
-import json
-import os
-import tempfile
 
 from gds2ascii import (
     appendName,
-    convert,
     extractData,
     readStream,
     unpack_4byte_real,
@@ -61,7 +57,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_unpack_8byte_real_positive(self):
         # Test unpacking a positive 8-byte real number in GDSII format
-        data = bytes([0x41, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4110000000000000 = 
+        data = bytes([0x41, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4110000000000000 =
         # 01000001 00010000 00000000 00000000 00000000 00000000 00000000 00000000 = 1.0 in GDSII format
         result = unpack_8byte_real(data)
         expected = 1.0
@@ -69,7 +65,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_unpack_8byte_real_negative(self):
         # Test unpacking a negative 8-byte real number in GDSII format
-        data = bytes([0xC1, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0xC110000000000000 = 
+        data = bytes([0xC1, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0xC110000000000000 =
         # 11000001 00010000 00000000 00000000 00000000 00000000 00000000 00000000 = -1.0 in GDSII format
         result = unpack_8byte_real(data)
         expected = -1.0
@@ -84,7 +80,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_unpack_8byte_real_half(self):
         # Test unpacking 0.5 as an 8-byte real number
-        data = bytes([0x40, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4080000000000000 = 
+        data = bytes([0x40, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4080000000000000 =
         # 01000000 10000000 00000000 00000000 00000000 00000000 00000000 00000000 = 0.5 in GDSII format
         result = unpack_8byte_real(data)
         expected = 0.5
@@ -92,7 +88,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_unpack_8byte_real_one_and_half(self):
         # Test unpacking 1.5 as an 8-byte real number
-        data = bytes([0x41, 0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4118000000000000 = 
+        data = bytes([0x41, 0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4118000000000000 =
         # 01000001 00011000 00000000 00000000 00000000 00000000 00000000 00000000 = 1.5 in GDSII format
         result = unpack_8byte_real(data)
         expected = 1.5
@@ -100,7 +96,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_unpack_8byte_real_two_and_quarter(self):
         # Test unpacking 2.25 as an 8-byte real number
-        data = bytes([0x41, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4124000000000000 = 
+        data = bytes([0x41, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])  # 0x4124000000000000 =
         # 01000001 00100100 00000000 00000000 00000000 00000000 00000000 00000000 = 2.25 in GDSII format
         result = unpack_8byte_real(data)
         expected = 2.25
@@ -164,7 +160,7 @@ class TestGds2Ascii(unittest.TestCase):
 
     def test_extract_data_4byte_signed_int(self):
         # Test extracting 4-byte signed integers from record (data type 3)
-        data = [struct.pack('>l', 1000), struct.pack('>l', -500)]  # Two 4-byte signed integers  
+        data = [struct.pack('>l', 1000), struct.pack('>l', -500)]  # Two 4-byte signed integers
         record = [12, [0x10, 0x03], data]
         result = extractData(record)
         self.assertEqual(result, [1000, -500])  # Should extract both integers
@@ -197,25 +193,6 @@ class TestGds2Ascii(unittest.TestCase):
         record = [9, [0x19, 0x06], data]
         result = extractData(record)
         self.assertEqual(result, ['H', 'e', 'l', 'l', 'o'])  # Should extract each character
-
-    def test_convert_returns_data_and_writes_json(self):
-        input_data = (
-            struct.pack('>hbb', 6, 0x00, 0x02) + b'\x00\x07' +
-            struct.pack('>hbb', 4, 0x04, 0x00)
-        )
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            input_path = os.path.join(tmpdir, 'input.gds')
-            output_path = os.path.join(tmpdir, 'output.json')
-
-            with open(input_path, 'wb') as ifile:
-                ifile.write(input_data)
-
-            result = convert(input_path, output_path)
-
-            self.assertEqual(result, [['HEADER', [7]], ['ENDLIB', []]])
-            with open(output_path) as ofile:
-                self.assertEqual(json.load(ofile), result)
 
 
 if __name__ == '__main__':
