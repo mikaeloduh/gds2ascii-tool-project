@@ -7,7 +7,7 @@ name = "gds2ascii"
 version = "0.1.0"
 description = "A tool to convert GDSII file to ASCII format"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.7"
 authors = [
     { name = "Michael Duh" },
 ]
